@@ -2,21 +2,101 @@
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              FontFamily="{StaticResource UiFont}" Foreground="{DynamicResource InkBrush}">
-    <DockPanel>
-        <!-- Today: weekday and the date in dd/mm/yyyy -->
-        <StackPanel DockPanel.Dock="Top" Margin="2,0,0,6">
-            <TextBlock x:Name="DayText" FontSize="13" FontWeight="Bold">
-                <TextBlock.Foreground>
-                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
-                        <GradientStop Color="#FF5FA8" Offset="0" />
-                        <GradientStop Color="#FFB13D" Offset="1" />
-                    </LinearGradientBrush>
-                </TextBlock.Foreground>
-            </TextBlock>
-            <TextBlock x:Name="DateText" FontSize="22" FontWeight="Bold" Margin="0,-2,0,0" />
-        </StackPanel>
+    <UserControl.Resources>
+        <!-- Small round glass button for the month arrows -->
+        <Style x:Key="MonthArrow" TargetType="Border">
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="{DynamicResource WidgetChipBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource WidgetChipBorderBrush}" />
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource WidgetChipBorderBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </UserControl.Resources>
+    <Grid>
+        <DockPanel>
+            <!-- Today: weekday and the date in dd/mm/yyyy (another month: its year and name). Arrows change the month. -->
+            <Grid DockPanel.Dock="Top" Margin="2,0,0,6">
+            <StackPanel x:Name="Title" Background="Transparent" HorizontalAlignment="Left">
+                <TextBlock x:Name="DayText" FontSize="13" FontWeight="Bold">
+                    <TextBlock.Foreground>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                            <GradientStop Color="#FF5FA8" Offset="0" />
+                            <GradientStop Color="#FFB13D" Offset="1" />
+                        </LinearGradientBrush>
+                    </TextBlock.Foreground>
+                </TextBlock>
+                <TextBlock x:Name="DateText" FontSize="22" FontWeight="Bold" Margin="0,-2,0,0" />
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,0,3">
+                <Border x:Name="PreviousMonth" Style="{StaticResource MonthArrow}" ToolTip="Previous month">
+                    <TextBlock Text="&#xE76B;" FontFamily="{StaticResource IconFont}" FontSize="9" IsHitTestVisible="False"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <Border x:Name="NextMonth" Style="{StaticResource MonthArrow}" ToolTip="Next month" Margin="5,0,0,0">
+                    <TextBlock Text="&#xE76C;" FontFamily="{StaticResource IconFont}" FontSize="9" IsHitTestVisible="False"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </StackPanel>
+            </Grid>
 
-        <!-- Month grid -->
-        <UniformGrid x:Name="MonthGrid" Columns="7" />
-    </DockPanel>
+            <!-- Month grid; days with events get small dots in their calendar's color -->
+            <UniformGrid x:Name="MonthGrid" Columns="7" />
+        </DockPanel>
+
+        <!-- Small glass window with the events of the day that was clicked -->
+        <Popup x:Name="DayPopup" AllowsTransparency="True" StaysOpen="False" Placement="Custom" PopupAnimation="Fade">
+            <Grid Margin="16" Width="256">
+                <Grid.Effect>
+                    <DropShadowEffect BlurRadius="24" ShadowDepth="6" Direction="270" Opacity="0.3" Color="#3C2882" />
+                </Grid.Effect>
+                <Border CornerRadius="26" Background="{DynamicResource MenuBaseBrush}" />
+                <Border CornerRadius="26" Background="{DynamicResource MenuSheenBrush}" />
+                <Border CornerRadius="26" BorderThickness="1.5" BorderBrush="{DynamicResource MenuRimBrush}" />
+
+                <StackPanel Margin="18,15,18,16">
+                    <TextBlock x:Name="PopupWeekday" FontSize="12" FontWeight="Bold">
+                        <TextBlock.Foreground>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                <GradientStop Color="#FF5FA8" Offset="0" />
+                                <GradientStop Color="#FFB13D" Offset="1" />
+                            </LinearGradientBrush>
+                        </TextBlock.Foreground>
+                    </TextBlock>
+                    <TextBlock x:Name="PopupDate" FontSize="19" FontWeight="Bold" Foreground="{DynamicResource MenuInk}" Margin="0,-2,0,0" />
+
+                    <ScrollViewer Style="{StaticResource GlassScroll}" MaxHeight="300" Margin="0,10,-14,0">
+                        <ItemsControl x:Name="EventList" Margin="0,0,-2,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Width="4" CornerRadius="2" Background="{Binding Color}" Margin="0,2,10,2" />
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="{Binding Title}" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource MenuInk}"
+                                                       TextWrapping="Wrap" MaxHeight="38" TextTrimming="CharacterEllipsis" ToolTip="{Binding Title}" />
+                                            <TextBlock Text="{Binding When}" FontSize="12" Foreground="{DynamicResource MenuInkSoft}" Margin="0,1,0,0" />
+                                            <TextBlock Text="{Binding Location}" FontSize="12" Foreground="{DynamicResource MenuInkSoft}" TextTrimming="CharacterEllipsis"
+                                                       ToolTip="{Binding Location}" Visibility="{Binding LocationVisibility}" />
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </ScrollViewer>
+
+                    <TextBlock x:Name="NoEvents" FontSize="13" Foreground="{DynamicResource MenuInkSoft}" TextWrapping="Wrap" Margin="0,8,0,0" />
+                </StackPanel>
+            </Grid>
+        </Popup>
+    </Grid>
 </UserControl>

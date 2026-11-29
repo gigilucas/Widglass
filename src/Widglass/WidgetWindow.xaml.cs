@@ -16,6 +16,7 @@ public partial class WidgetWindow : Window
     public const double WideWidth = 488;
 
     private Point? _grab; // where on the window the mouse grabbed it, while dragging
+    private Point _grabOnScreen; // where the mouse was pressed, to tell a click from a drag
 
     /// <param name="instance">Which copy of the widget, from 0 (only Photos has more than one: up to 5 frames).</param>
     public WidgetWindow(WidgetOption widget, int instance = 0)
@@ -36,8 +37,8 @@ public partial class WidgetWindow : Window
             "photos" => new Widgets.PhotosView(instance),
             _ => null,
         };
-        // Music has buttons; clicks elsewhere on it still drag the widget.
-        Host.IsHitTestVisible = Host.Content is Widgets.MusicView;
+        // Music has buttons and the calendar has days to click; dragging them still moves the widget.
+        Host.IsHitTestVisible = Host.Content is Widgets.MusicView or Widgets.CalendarView;
 
         // Some widgets can be a wide rectangle instead of a square
         if (IsWide(widget.Id, instance))
@@ -99,6 +100,7 @@ public partial class WidgetWindow : Window
     private void Card_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
         _grab = e.GetPosition(this);
+        _grabOnScreen = PointToScreen(_grab.Value);
         ((UIElement)sender).CaptureMouse();
         e.Handled = true;
     }
@@ -117,6 +119,12 @@ public partial class WidgetWindow : Window
         if (_grab is null) return;
         _grab = null;
         ((UIElement)sender).ReleaseMouseCapture();
+
+        // Barely moved: it was a click, not a drag
+        var travel = PointToScreen(e.GetPosition(this)) - _grabOnScreen;
+        if (Math.Abs(travel.X) < 4 && Math.Abs(travel.Y) < 4 && Host.Content is Widgets.CalendarView calendar)
+            calendar.ClickAt(e.GetPosition(calendar));
+
         Moved?.Invoke(this, EventArgs.Empty);
     }
 

@@ -76,8 +76,12 @@ The menu lists the eight widgets; scroll the list to see them all.
 ### Calendar
 
 - The date comes from this PC and is shown as **dd/mm/yyyy**, with the weekday on top.
-- Month view with today highlighted; it rolls over by itself at midnight.
+- Month view with today highlighted; it rolls over by itself at midnight. The **‹ › arrows** move to other months; click the title (or wait a few minutes) to come back to today.
 - The week starts on the day set in the PC's region settings.
+- **Your calendars** (in settings): paste the iCal link of a **Google** or **Apple (iCloud)** calendar, or import a `.ics` file. Days with events get small dots in the calendar's color; **click a day** to open a small window with its events (time, title and place).
+  - Google Calendar: on calendar.google.com, *Settings → your calendar → Integrate calendar → Secret address in iCal format*.
+  - Apple Calendar: share the calendar, turn on *Public Calendar* and copy the link (it starts with `webcal://`).
+- Calendars update every 15 minutes; the last copy is kept, so events still show when the PC is offline. Widglass only reads them.
 
 ### Weather
 
