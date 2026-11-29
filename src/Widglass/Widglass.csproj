@@ -13,7 +13,7 @@
     <AssemblyName>Widglass</AssemblyName>
     <RootNamespace>Widglass</RootNamespace>
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
-    <Version>1.0.1</Version>
+    <Version>1.1.0</Version>
     <Product>Widglass</Product>
     <Description>macOS-style desktop widgets for Windows, pinned to the wallpaper</Description>
   </PropertyGroup>
@@ -27,6 +27,10 @@
   <ItemGroup>
     <Resource Include="Assets\logo.png" />
     <Resource Include="Assets\app.ico" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Ical.Net" Version="5.2.4" />
   </ItemGroup>
 
 </Project>

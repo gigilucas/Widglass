@@ -36,6 +36,20 @@ public sealed class PhotoFrame
     }
 }
 
+/// <summary>A calendar shown on the Calendar widget: a Google or Apple (iCloud) iCal link, or a .ics file.</summary>
+public sealed class CalendarFeed
+{
+    public string Id { get; set; } = Guid.NewGuid().ToString("N");
+
+    public string Name { get; set; } = "";
+
+    /// <summary>An https:// or webcal:// link, or the path of a .ics file on this PC.</summary>
+    public string Source { get; set; } = "";
+
+    /// <summary>Color of its dots and events, like #FF5FA8.</summary>
+    public string Color { get; set; } = "#FF5FA8";
+}
+
 /// <summary>User settings, stored in %AppData%\Widglass\settings.json.</summary>
 public sealed class Settings
 {
@@ -131,6 +145,23 @@ public sealed class Settings
     {
         (_currencyFrom, _currencyTo) = (_currencyTo, _currencyFrom);
         Changed?.Invoke();
+    }
+
+    // ---------- Calendar widget ----------
+
+    /// <summary>Calendar widget: imported calendars whose events show on the month.</summary>
+    public List<CalendarFeed> Calendars { get; set; } = [];
+
+    public void AddCalendar(CalendarFeed feed)
+    {
+        Calendars.Add(feed);
+        Changed?.Invoke();
+    }
+
+    public void RemoveCalendar(string id)
+    {
+        if (Calendars.RemoveAll(c => c.Id == id) > 0)
+            Changed?.Invoke();
     }
 
     // ---------- Photos widget ----------

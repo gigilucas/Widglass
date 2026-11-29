@@ -65,7 +65,7 @@ src/Widglass/
   TrayIcon.cs            Icon in the notification area
   StartupRegistration.cs Start with Windows
   Widgets/               Content and settings view of each widget
-  Services/              Weather, music, CPU / RAM, stocks, currency rates, photos and updates
+  Services/              Weather, music, CPU / RAM, stocks, currency rates, photos, calendars (iCal) and updates
   Themes/                Light and dark colors (menu and widgets)
   Settings.cs            Saved choices
 docs/                    Logo, screenshots, this page
